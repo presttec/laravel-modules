@@ -2,6 +2,8 @@
 
 namespace Tests\Unit;
 
+use Illuminate\Config\Repository;
+use Illuminate\Foundation\Application;
 use Modules\Console\Commands\Make\MakeCommandRegistrar;
 use Modules\ModuleMake\Core\Services\ModuleMakeGenerator;
 use Modules\ModuleMake\Providers\ServiceProvider as ModuleMakeServiceProvider;
@@ -32,5 +34,17 @@ final class PackageModuleAutoloadTest extends TestCase
                 "Unexpected PSR-4 file for {$class}.",
             );
         }
+    }
+
+    public function test_core_provider_registers_module_make_provider(): void
+    {
+        $application = new Application(dirname(__DIR__, 2));
+        $application->instance('config', new Repository());
+        $application->register(ModulesServiceProvider::class);
+
+        self::assertInstanceOf(
+            ModuleMakeServiceProvider::class,
+            $application->getProvider(ModuleMakeServiceProvider::class),
+        );
     }
 }

@@ -4,6 +4,7 @@ namespace Modules;
 
 use Illuminate\Support\ServiceProvider;
 use Modules\Console\Commands\Make\MakeCommandRegistrar;
+use Modules\ModuleMake\Providers\ServiceProvider as ModuleMakeServiceProvider;
 use Modules\Console\Commands\ModuleCreateCommand;
 use Modules\Console\Commands\ModuleDeleteCommand;
 use Modules\Console\Commands\ModuleDisableCommand;
@@ -20,6 +21,8 @@ class ModulesServiceProvider extends ServiceProvider
             dirname(__DIR__, 2).'/config/modules.php',
             'modules'
         );
+
+        $this->app->register(ModuleMakeServiceProvider::class);
     }
 
     public function boot()

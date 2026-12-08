@@ -1,0 +1,6 @@
+{
+    "name": "ModuleMake",
+    "description": "Module generator commands and routes.",
+    "version": "1.0.0",
+    "enabled": true
+}
