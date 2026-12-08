@@ -1,6 +1,6 @@
 {
     "name": "presttec/laravel-modules",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "description": "Package base for managing Laravel modules.",
     "type": "library",
     "license": "MIT",
