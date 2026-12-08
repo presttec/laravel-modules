@@ -1,0 +1,69 @@
+## Configuracao e metadados do modulo
+
+- Antes de aplicar regras nao definidas neste arquivo, consulte `E:\wsl-share\projetos\laravel\laravel-module\blueprint.txt` e siga os requisitos aplicaveis. Registre alteracoes no server com `changelog-server.py`.
+
+- Guarde ativacao e visibilidade das areas no `module.json` do proprio modulo. Nao crie nem leia um `modules.json` compartilhado.
+- Mantenha a rota de configuracao do modulo em `routes/settings.php`, protegida por `web`, `auth` e `admin`, e atendida pelo `SettingController` singular em `core/Http/Controllers/Admin/SettingController.php`.
+- O controller deve delegar pela facade raiz do modulo a um service. Use Form Requests Admin especificos; nao leia nem grave o manifesto diretamente no controller.
+- Permita editar somente `enabled`, `showWeb`, `showClient` e `showSideBarClient`. Preserve as demais chaves, atualize `updated_at` em UTC e use o `ModuleManifestStore` atomico existente.
+- Mantenha a rota de configuracao acessivel a Admin autenticado quando o modulo estiver desativado, para permitir sua reativacao. Desative as rotas comuns do modulo nesse estado e limpe o cache de rotas apos alterar a ativacao.
+- Disponibilize `/admin/{{ module_slug }}/overview` somente a Admin autorizado. A pagina deve ler primeiro `blueprint.md`, usar `blueprint.txt` como compatibilidade e exibir o conteudo como texto escapado.
+- Separe configuracoes de negocio dos metadados da plataforma. Nao crie CRUD ou persistencia de negocio sem requisito confirmado pelo blueprint ou `blueprint.json`.
+
+## Core e provider
+
+- Mantenha classes de `Http`, `Jobs`, `Models`, `Observers`, `Policies` e `Services` em `core/`, usando o namespace `Modules\{Module}\Core\...`; providers, rotas, config, database, recursos e idiomas ficam na raiz do modulo.
+- O provider raiz registra o namespace Core do proprio modulo em `register()` chamando `ModuleCoreAutoloader::registerProviderModule($this)` e mantem sob sua responsabilidade os recursos do modulo.
+- Cada modulo mantem `commands.json` na raiz, no formato `{"schema_version":1,"commands":[{"command":"artisan:name","arguments":{}}]}`. Registre comandos `custom-make:*` somente quando houver artefatos concretos planejados, informando `module`, `name` e os argumentos nomeados reais; nao inclua catalogos, placeholders ou comandos sem trabalho definido. Jobs devem validar nomes e argumentos contra uma allowlist e invocar Artisan sem shell; nunca execute texto de comando arbitrario.
+- Cada modulo mantem `azure/epic.json` com `schema_version`, `id`, `title` e `url`; antes da confirmacao do Epic, os tres ultimos campos ficam `null`. Grave apenas valores confirmados do Azure DevOps.
+- Cada modulo mantem um JSON por tipo de work item padrao encontrado nos processos Basic, Agile, Scrum e CMMI consultados na organizacao: `bug.json`, `change-request.json`, `epic.json`, `feature.json`, `impediment.json`, `issue.json`, `product-backlog-item.json`, `requirement.json`, `review.json`, `risk.json`, `task.json`, `test-case.json`, `test-plan.json`, `test-suite.json` e `user-story.json`. Exceto `epic.json`, cada arquivo contem `schema_version` e uma lista plural inicialmente vazia. Registre itens confirmados com ID, titulo, URL e ID do item pai quando aplicavel.
+
+## Menus e navegacao
+
+- Crie navegacao para as telas Client e Admin realmente implementadas. Nao mostre links para rotas ausentes, desativadas ou nao autorizadas.
+- Client: a sidebar existente, `App\Traits\HasClientSidebar`, descobre a entrada do modulo quando `enabled`, `showClient` e `showSideBarClient` estao ativos e existe a rota nomeada `modules.{{ module_slug }}.client.dashboard.index`.
+- A sidebar nao descobre automaticamente rotas Client filhas. Para telas adicionais, inclua links localizados na navegacao do proprio modulo, usando nomes de rota existentes e indicando corretamente a pagina ativa. Nao adicione ramificacoes especificas do provedor em traits globais.
+- Admin: `AdminModuleService::adminSidebarPages()` descobre rotas GET nomeadas sob `admin/{{ module_slug }}` que usam o middleware `admin`. Registre as paginas Admin necessarias conforme as convencoes existentes, com policies/abilities apropriadas; nao duplique itens em layouts ou menus estaticos.
+- Teste a existencia dos nomes de rota, os destinos dos links, o estado ativo e a visibilidade conforme o manifesto e a autorizacao do usuario.
+
+## Modelos, credenciais e auditoria
+
+- Mantenha uma lista permitida de IDs de modelo por provedor, confirmada na documentacao oficial. Valide o modelo no servidor; nao aceite nomes arbitrarios, nao anuncie capacidades nao confirmadas e nao troque silenciosamente de modelo.
+- Prefira credenciais de servidor em variaveis de ambiente e configuracao Laravel. Persista credenciais individuais somente quando isso for requisito; armazene-as criptografadas com recursos Laravel e limite seu uso ao titular e a Admin autorizado.
+- Nunca devolva ou registre o segredo depois de salvo. Exponha apenas metadados seguros e sanitize erros e respostas do provedor. Nao aceite endpoints arbitrarios fornecidos pelo usuario.
+- Registre eventos de uso e seguranca com metadados minimos: usuario/ator, provedor/modelo, acao, status, duracao, request ID, erro sanitizado e consumo informado pelo provedor. Nao grave segredos, prompts, respostas ou payloads brutos; proteja a trilha de auditoria contra edicao por CRUD comum.
+- Para integracoes que retornam metricas de uso, registre sucesso ou falha sem inventar contadores. Mantenha tokens ausentes como indisponiveis (`NULL`); calcule custo somente com precos oficiais, verificaveis, datados e com moeda explicita. Sem fonte confiavel, deixe o custo indisponivel.
+- Exiba agregados por periodo com filtros validados e consulta no banco. Client so consulta o proprio consumo; Admin consulta agregados conforme as autorizacoes reais. Nao imponha quotas, limites de gasto ou bloqueios automaticos sem requisito.
+
+## Areas HTTP
+
+- Implemente somente as areas necessarias ao fluxo do modulo e use os arquivos reais em `routes/{web,client,admin,api,webhook,settings}.php`. Registre-os no provider e siga os namespaces e middlewares existentes.
+- Crie Form Requests personalizados e especificos por area e acao para validacao e autorizacao; injete-os nos controllers em vez de `Illuminate\Http\Request` generico.
+- Use a funcao Laravel `__()` em todas as mensagens de validacao e todos os textos visiveis nas views Blade. Mantenha as traducoes em arquivos PHP nos idiomas `lang/en` e `lang/pt_BR`; nao deixe textos de interface fixos em controllers ou views.
+- Web: somente conteudo publico que nao exponha dados operacionais nem execute chamadas privilegiadas.
+- Client: fluxos autenticados; aplique autorizacao por titularidade e rate limit quando houver chamadas de custo ou risco.
+- Admin: configuracao e diagnostico autorizados, sem revelar segredos. Aplique policies/abilities reais.
+- API: use autenticacao, versionamento e formato de resposta ja adotados pelo servidor. Mantenha documentacao Swagger/OpenAPI em classes dedicadas no namespace `Modules\\{{ module }}\\Docs`, sob `modules/{{ module }}/Docs`; nao coloque atributos `#[OA\\...]` nos controllers. Inclua o diretorio do modulo nos caminhos de scan do L5 Swagger e valide a especificacao gerada.
+- Webhook: crie apenas se o provedor oferecer callbacks; valide assinatura em tempo constante, timestamp, replay e idempotencia. Enfileire trabalho pesado e responda com o status adequado.
+- Nao crie CRUD generico, endpoints ou acoes sem requisito. Valide IDs e revalide escopo/autorizacao na service antes de cada mutacao.
+
+## Organizacao dos testes
+
+- Mantenha os testes deste modulo em `modules/{{ module }}/tests/Feature` ou `modules/{{ module }}/tests/Unit`, conforme o tipo. Cada modulo segue a estrutura `modules/*/tests/{Feature,Unit}`; `server/tests/TestCase.php` permanece como base compartilhada.
+
+- Registre no Azure DevOps todos os cenarios de teste existentes e futuros do modulo. Crie um Azure Test Case para cada cenario independentemente verificavel; inclua na descricao o caminho relativo do arquivo, os metodos PHPUnit que o exercitam, o cenario e o resultado esperado. Todo metodo PHPUnit deve estar referenciado por pelo menos um Test Case; se um metodo cobrir varios cenarios, cada cenario recebe seu proprio Test Case. Para cada cenario, execute `php artisan azure-boards:test-case-register {{ module }} "{testCaseTitle}" --test-file="modules/{{ module }}/tests/Feature/ExampleTest.php" --test-method="testExample" --scenario="{scenario}" --expected-result="{expectedResult}"`; repita `--test-method` quando varios metodos exercitarem o mesmo cenario. O comando valida arquivo e metodos, evita duplicatas e atualiza `modules/{{ module }}/azure/test-case.json` com ID, titulo, URL, `test_file`, `test_methods`, `scenario` e `expected_result` somente apos confirmar o item no Azure. Associe casos a Test Plans/Suites existentes somente depois de confirmar seus IDs; nao invente referencias nem declare sincronizacao Azure bem-sucedida sem confirmacao.
+
+## Planejamento Agile no Azure DevOps
+
+- Planeje entregas incrementais orientadas a valor, com criterios de aceite verificaveis, dependencias e riscos explicitos. Antes de criar work items, analise o modulo e atualize seu blueprint com escopo, funcionalidades, arquitetura, rotas, dados, integracoes, testes, dependencias e lacunas relevantes. Inspecione o codigo e os requisitos disponiveis; diferencie fatos verificados de trabalho pendente e nao invente detalhes. Mantenha `modules/{{ module }}/blueprint.txt` como fonte; o conteudo pode usar sintaxe Markdown, sem criar um arquivo `blueprint.md`.
+- Registre comandos Azure DevOps aprovados para execucao posterior no `modules/{{ module }}/commands.json`, como objetos com `command` e `arguments` nomeados; preserve a ordem e nao inclua segredos nem strings de shell. O job deve validar os comandos e argumentos por allowlist e invoca-los via Artisan, nunca por shell.
+- Antes da criacao, confirme no Azure DevOps que o projeto e o processo Agile estao disponiveis. Consulte work items existentes para evitar duplicatas e consulte as iteracoes configuradas com `azure-boards:iteration-list`; nunca invente IDs, sprints ou datas.
+- Somente depois de atualizar o blueprint, verifique no projeto Azure DevOps se ja existe um Epic correspondente. Se nao existir, crie-o com `php artisan azure-boards:epic-add "{{ module }}" --filename="modules/{{ module }}/blueprint.txt"`. O comando le o `.txt` e converte o conteudo Markdown para HTML na descricao do Epic.
+- Somente depois de confirmar a criacao do Epic, atualize `modules/{{ module }}/azure/epic.json` com o ID, titulo e URL retornados e acrescente ao blueprint uma secao `## Epic Azure DevOps` com os mesmos dados. Se o Epic ja existir, use os dados verificados. Atualize os registros existentes sem duplicar referencias. Nao invente valores nem afirme que o Epic foi criado antes do sucesso do comando; sinalize falhas de configuracao ou comunicacao sem expor o PAT.
+- Decomponha o Epic em Features e associe cada Feature ao Epic com `azure-boards:feature-add "{featureTitle}" --filename="modules/{{ module }}/blueprint.txt" --parent-id={epicId}`. Registre cada Feature em `## Azure DevOps Features`, em uma subseção `### Feature {id}: {titulo}`, incluindo URL e ID do Epic pai; atualize `azure/feature.json` sem duplicatas.
+- Decomponha cada Feature em User Stories pequenas, verticais e com valor claro para o usuario; descreva persona, necessidade, beneficio e criterios de aceite. Crie-as com `azure-boards:user-story-add "{storyTitle}" --filename="modules/{{ module }}/blueprint.txt" --parent-id={featureId}`. Registre cada uma em `## Azure DevOps User Stories`, em uma subseção `### User Story {id}: {titulo}`, incluindo URL e ID da Feature pai; atualize `azure/user-story.json` sem duplicatas.
+- Decomponha cada User Story em Tasks pequenas e verificaveis. Antes de criar cada Task, identifique os caminhos exatos, relativos a raiz do repositorio, de todos os arquivos que ela criara ou alterara; nao use diretorios vagos, glob patterns ou placeholders. A descricao de cada Task deve conter a lista `Arquivos a manipular`; repita-a na subseção do blueprint e no campo `files` de `azure/task.json` como array de caminhos relativos. Se os arquivos afetados ainda nao puderem ser determinados, analise ou decomponha melhor o trabalho antes de criar a Task. Crie cada Task com `azure-boards:task-add "{taskTitle}" --filename="modules/{{ module }}/blueprint.txt" --parent-id={userStoryId}`. Registre cada uma em `## Azure DevOps Tasks`, em uma subseção `### Task {id}: {titulo}`, incluindo URL e ID/titulo da User Story pai.
+- Use Bugs e Issues somente quando representarem defeitos, impedimentos ou trabalho apropriado a esses tipos; nao os use como substitutos de User Stories. Registre-os em secoes proprias do blueprint e em `azure/bug.json` ou `azure/issue.json`, com o pai validado conforme a hierarquia permitida pelo processo.
+
+## Views web de módulos
+Ao gerar ou alterar controllers Web, delegue a renderização a `Controller::renderSitePageView()`; o helper escolhe a view do módulo pelo domínio do Site resolvido (por exemplo, `vehicle.presttec.com.br` usa `vehicle::web.{controller}.{action}`), inclusive por `sub_private`, e preserva o fallback para a view específica do Site e depois a compartilhada. Não duplique essa seleção nos controllers.

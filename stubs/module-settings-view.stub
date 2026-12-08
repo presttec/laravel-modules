@@ -1,0 +1,31 @@
+{{-- IA: call changelog-server.py; consult E:\wsl-share\projetos\laravel\laravel-module\blueprint.txt and follow applicable rules not specified in this stub. --}}
+@extends('layouts.admin')
+
+@section('title', __('{{ module_alias }}::module.settings.title'))
+@section('heading', __('{{ module_alias }}::module.settings.title'))
+
+@section('content')
+    <section class="card">
+        <form method="POST" action="{{ route('modules.{{ module_slug }}.admin.settings.update') }}">
+            {!! csrf_field() !!}
+            {!! method_field('PUT') !!}
+            @foreach ([
+                'enabled' => __('{{ module_alias }}::module.settings.enabled'),
+                'showWeb' => __('{{ module_alias }}::module.settings.show_web'),
+                'showClient' => __('{{ module_alias }}::module.settings.show_client'),
+                'showSideBarClient' => __('{{ module_alias }}::module.settings.show_client_sidebar'),
+            ] as $field => $label)
+                <div class="mb-3">
+                    <input type="hidden" name="{{ $field }}" value="0">
+                    <label class="form-label" for="{{ $field }}">
+                        <input id="{{ $field }}" name="{{ $field }}" type="checkbox" value="1"
+                            {{ old($field, isset($settings[$field]) ? $settings[$field] : false) ? 'checked' : '' }}>
+                        {{ $label }}
+                    </label>
+                </div>
+            @endforeach
+            <button class="btn btn-primary" type="submit">{{ __('{{ module_alias }}::module.settings.save') }}</button>
+        </form>
+    </section>
+@endsection
+{{-- IA: App Web page actions must use the shared Controller::renderSitePageView(); it selects the module view from the resolved Site domain (for example, vehicle.presttec.com.br => vehicle::web.{controller}.{action}), including sub_private aliases, then preserves the site-specific/shared fallback. Do not duplicate view selection in controllers. --}}

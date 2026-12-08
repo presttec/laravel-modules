@@ -1,0 +1,39 @@
+<?php
+// IA: App Web page actions must use the shared Controller::renderSitePageView(); it selects the module view from the resolved Site domain (for example, vehicle.presttec.com.br => vehicle::web.{controller}.{action}), including sub_private aliases, then preserves the site-specific/shared fallback. Do not duplicate view selection in controllers.
+// IA: call changelog-server.py
+// IA: consult E:\wsl-share\projetos\laravel\laravel-module\blueprint.txt and follow applicable rules not specified in this stub.
+
+namespace {{ namespace }};
+
+use App\Services\Modules\ModuleManifestStore;
+use App\Support\ModuleCoreAutoloader;
+use Illuminate\Support\ServiceProvider as LaravelServiceProvider;
+
+class {{ class }} extends LaravelServiceProvider
+{
+    protected $commands = [];
+
+    protected $seeders = [];
+
+    protected $routes = ['web', 'client', 'admin', 'api', 'webhook'];
+
+    public function register()
+    {
+        ModuleCoreAutoloader::registerProviderModule($this);
+    }
+
+    public function boot(ModuleManifestStore $manifests)
+    {
+        ModuleCoreAutoloader::bootProviderModule(
+            $this,
+            $manifests,
+            $this->routes,
+            $this->commands,
+            $this->seeders,
+            function ($method, $arguments) {
+                $this->{$method}(...$arguments);
+            },
+            []
+        );
+    }
+}

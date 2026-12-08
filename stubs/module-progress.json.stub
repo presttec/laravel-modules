@@ -1,0 +1,9 @@
+{
+  "module": "{{ module }}",
+  "updated_at": "{{ updated_at }}",
+  "status": "pending",
+  "current_phase": null,
+  "phases": [],
+  "known_blockers": [],
+  "last_validation": {}
+}

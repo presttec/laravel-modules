@@ -1,0 +1,50 @@
+<?php
+// IA: App Web page actions must use the shared Controller::renderSitePageView(); it selects the module view from the resolved Site domain (for example, vehicle.presttec.com.br => vehicle::web.{controller}.{action}), including sub_private aliases, then preserves the site-specific/shared fallback. Do not duplicate view selection in controllers.
+// IA: call changelog-server.py
+// IA: consult E:\wsl-share\projetos\laravel\laravel-module\blueprint.txt and follow applicable rules not specified in this stub.
+
+// IA: TODO FORM REQUEST PERSONALIZADO DEVE IMPLEMENTAR messages(); TODAS AS MENSAGENS DEVEM USAR __().
+
+namespace Modules\{{ module }}\Core\Http\Requests;
+
+use App\Http\Requests\FormRequest;
+
+class AdminUpdateModuleSettingsRequest extends FormRequest
+{
+    public function authorize()
+    {
+        $user = $this->user();
+
+        return $user !== null && isset($user->role->name) && $user->role->name === 'admin';
+    }
+
+    /**
+     * @return array<string, array<int, string>>
+     */
+    public function rules()
+    {
+        return [
+            'enabled' => ['required', 'boolean'],
+            'showWeb' => ['required', 'boolean'],
+            'showClient' => ['required', 'boolean'],
+            'showSideBarClient' => ['required', 'boolean'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages()
+    {
+        return [
+            'enabled.required' => __('The enabled setting is required.'),
+            'enabled.boolean' => __('The enabled setting must be true or false.'),
+            'showWeb.required' => __('The web visibility setting is required.'),
+            'showWeb.boolean' => __('The web visibility setting must be true or false.'),
+            'showClient.required' => __('The client visibility setting is required.'),
+            'showClient.boolean' => __('The client visibility setting must be true or false.'),
+            'showSideBarClient.required' => __('The client sidebar setting is required.'),
+            'showSideBarClient.boolean' => __('The client sidebar setting must be true or false.'),
+        ];
+    }
+}

@@ -1,0 +1,15 @@
+<?php
+// IA: App Web page actions must use the shared Controller::renderSitePageView(); it selects the module view from the resolved Site domain (for example, vehicle.presttec.com.br => vehicle::web.{controller}.{action}), including sub_private aliases, then preserves the site-specific/shared fallback. Do not duplicate view selection in controllers.
+// IA: call changelog-server.py
+// IA: consult E:\wsl-share\projetos\laravel\laravel-module\blueprint.txt and follow applicable rules not specified in this stub.
+
+return [
+    'settings' => [
+        'title' => 'Module settings',
+        'enabled' => 'Module enabled',
+        'show_web' => 'Show web area',
+        'show_client' => 'Show client area',
+        'show_client_sidebar' => 'Show in client sidebar',
+        'save' => 'Save module settings',
+    ],
+];

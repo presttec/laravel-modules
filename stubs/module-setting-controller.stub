@@ -1,0 +1,45 @@
+<?php
+// IA: App Web page actions must use the shared Controller::renderSitePageView(); it selects the module view from the resolved Site domain (for example, vehicle.presttec.com.br => vehicle::web.{controller}.{action}), including sub_private aliases, then preserves the site-specific/shared fallback. Do not duplicate view selection in controllers.
+// IA: NENHUMA LOGICA FICA NA CONTROLLER; CRIE OU USE UMA SERVICE PARA TODA LOGICA.
+// IA: O CONTROLLER USA SOMENTE A FACHADA RAIZ DO MODULO.
+// IA: USE UM FORM REQUEST PERSONALIZADO E EXCLUSIVO PARA CADA METODO.
+// IA: call changelog-server.py
+// IA: consult E:\wsl-share\projetos\laravel\laravel-module\blueprint.txt and follow applicable rules not specified in this stub.
+
+namespace Modules\{{ module }}\Core\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Modules\{{ module }}\{{ class }};
+use Modules\{{ module }}\Core\Http\Requests\AdminIndexSettingRequest;
+use Modules\{{ module }}\Core\Http\Requests\AdminUpdateModuleSettingsRequest;
+
+class SettingController extends Controller
+{
+    private $module;
+
+    public function __construct({{ class }} $module)
+    {
+        $this->module = $module;
+    }
+
+    public function index(AdminIndexSettingRequest $request)
+    {
+        return view('{{ module_alias }}::admin.settings.index', [
+            'settings' => $this->module->moduleSettings(),
+        ]);
+    }
+
+    public function update(AdminUpdateModuleSettingsRequest $request)
+    {
+        $this->module->updateModuleSettings($request->only([
+            'enabled',
+            'showWeb',
+            'showClient',
+            'showSideBarClient',
+        ]));
+
+        return redirect()
+            ->route('modules.{{ module_slug }}.admin.settings.index')
+            ->with('status', 'Module settings updated.');
+    }
+}

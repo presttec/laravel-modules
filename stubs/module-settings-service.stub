@@ -1,0 +1,46 @@
+<?php
+// IA: App Web page actions must use the shared Controller::renderSitePageView(); it selects the module view from the resolved Site domain (for example, vehicle.presttec.com.br => vehicle::web.{controller}.{action}), including sub_private aliases, then preserves the site-specific/shared fallback. Do not duplicate view selection in controllers.
+// IA: call changelog-server.py
+// IA: consult E:\wsl-share\projetos\laravel\laravel-module\blueprint.txt and follow applicable rules not specified in this stub.
+
+namespace Modules\{{ module }}\Core\Services;
+
+use App\Support\ModuleManager;
+use RuntimeException;
+
+final class ModuleSettingsService
+{
+    private $modules;
+
+    public function __construct(ModuleManager $modules)
+    {
+        $this->modules = $modules;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function settings()
+    {
+        $settings = $this->modules->settings('{{ module }}');
+        if ($settings === null) {
+            throw new RuntimeException('Module manifest was not found.');
+        }
+
+        return $settings;
+    }
+
+    /**
+     * @param array{enabled: mixed, showWeb: mixed, showClient: mixed, showSideBarClient: mixed} $settings
+     * @return array<string, mixed>
+     */
+    public function update(array $settings)
+    {
+        $manifest = $this->modules->updateSettings('{{ module }}', $settings);
+        if ($manifest === null) {
+            throw new RuntimeException('Module manifest was not found.');
+        }
+
+        return $manifest;
+    }
+}
