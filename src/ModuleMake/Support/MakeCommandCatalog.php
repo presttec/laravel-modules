@@ -8,7 +8,6 @@ use Illuminate\Support\Str;
 final class MakeCommandCatalog
 {
     private const TYPES = [
-        'cache-table',
         'cast',
         'channel',
         'class',
@@ -28,20 +27,15 @@ final class MakeCommandCatalog
         'migration',
         'model',
         'notification',
-        'notifications-table',
         'observer',
         'policy',
         'provider',
-        'queue-batches-table',
-        'queue-failed-table',
-        'queue-table',
         'request',
         'resource',
         'rule',
         'scope',
         'seeder',
         'service',
-        'session-table',
         'test',
         'trait',
         'view',

@@ -58,6 +58,22 @@ class CommandDispatchTest extends TestCase
     }
 
     #[Test]
+    public function api_command_dispatch_rejects_artisan_options(): void
+    {
+        $this->withoutMiddleware();
+        Queue::fake();
+
+        $this->postJson('/api/make/commands/make-class', [
+            'arguments' => ['name' => 'ExampleClass'],
+            'options' => ['force' => true],
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('options');
+
+        Queue::assertNothingPushed();
+    }
+
+    #[Test]
     public function admin_page_and_api_catalog_list_every_command(): void
     {
         $this->withoutMiddleware();

@@ -9,7 +9,7 @@ use Tests\TestCase;
 
 class ModuleMakeCommandTest extends TestCase
 {
-    public function test_table_generators_are_available_only_as_native_make_commands(): void
+    public function test_table_commands_remain_native_but_are_not_exposed_by_module_make_routes(): void
     {
         $commands = Artisan::all();
         $routes = $this->app['router']->getRoutes();
@@ -29,13 +29,14 @@ class ModuleMakeCommandTest extends TestCase
         ] as $type) {
             $this->assertArrayHasKey('make:'.$type, $commands);
             $this->assertArrayNotHasKey('module-make:'.$type, $commands);
+            $this->assertNotContains('make:'.$type, MakeCommandCatalog::commands());
 
             foreach (['admin', 'api'] as $area) {
-                $this->assertNotNull(
-                    $routes->getByName("modules.make.{$area}.commands.make-{$type}"),
-                );
                 $this->assertNull(
                     $routes->getByName("modules.make.{$area}.commands.module-make-{$type}"),
+                );
+                $this->assertNull(
+                    $routes->getByName("modules.make.{$area}.commands.make-{$type}"),
                 );
             }
         }
