@@ -68,26 +68,9 @@ Exemplo de manifesto:
 
 ## Comandos Artisan
 
-O pacote registra os seguintes comandos `module:*`:
-
-| Comando | Descricao |
-| --- | --- |
-| `php artisan module:list` | Lista os modulos encontrados, incluindo versao, status e descricao. |
-| `php artisan module:show {name}` | Exibe os dados do manifesto do modulo. |
-| `php artisan module:create {name} {--description=}` | Cria a estrutura inicial do modulo e seus arquivos de rotas. |
-| `php artisan module:update {name} {--new-name=} {--description=}` | Atualiza a descricao e/ou renomeia o modulo. Informe pelo menos uma das opcoes. |
-| `php artisan module:enable {name}` | Habilita o modulo. |
-| `php artisan module:disable {name}` | Desabilita o modulo. |
-| `php artisan module:delete {name} {--force}` | Exclui permanentemente o modulo e seus arquivos. Solicita confirmacao; `--force` ignora a confirmacao. |
-
-Exemplos:
-
-```bash
-php artisan module:create Blog --description="Blog management"
-php artisan module:update Blog --description="Content publishing"
-php artisan module:enable Blog
-php artisan module:list
-```
+Para consultar a sintaxe, as opcoes, o comportamento e exemplos de cada comando
+`module:*`, veja a
+[documentacao dos comandos na Wiki](https://github.com/presttec/laravel-modules/wiki/Comandos-Artisan).
 
 ## Desenvolvimento local
 
