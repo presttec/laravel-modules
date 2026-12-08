@@ -1,6 +1,4 @@
 <?php
-// IA: call changelog-server.py
-// IA: consult E:\wsl-share\projetos\laravel\laravel-module\blueprint.txt and follow applicable rules not specified in this file.
 
 
 namespace Modules\ModuleMake\Core\Services;
@@ -46,15 +44,6 @@ final class ModuleMakeGenerator
         'view' => ['path' => 'resources/views', 'stub' => 'view.stub'],
     ];
 
-    private const TABLE_MIGRATIONS = [
-        'cache-table' => 'cache',
-        'notifications-table' => 'notifications',
-        'queue-batches-table' => 'job_batches',
-        'queue-failed-table' => 'failed_jobs',
-        'queue-table' => 'jobs',
-        'session-table' => 'sessions',
-    ];
-
     private readonly string $modulesPath;
 
     private readonly string $projectStubsPath;
@@ -88,13 +77,6 @@ final class ModuleMakeGenerator
     ): string {
         $module = $this->normalizeModule($module);
         $modulePath = $this->resolveModulePath($module);
-
-        if (array_key_exists($type, self::TABLE_MIGRATIONS)) {
-            $table = self::TABLE_MIGRATIONS[$type];
-            $name = 'create_'.$table.'_table';
-
-            return $this->writeMigration($modulePath, $name, 'migration.create.stub', $table, $options);
-        }
 
         if ($type === 'migration') {
             if ($name === null || $name === '') {

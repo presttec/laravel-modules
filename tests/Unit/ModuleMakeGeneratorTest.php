@@ -1,11 +1,10 @@
 <?php
-// IA: call changelog-server.py
-// IA: consult E:\wsl-share\projetos\laravel\laravel-module\blueprint.txt and follow applicable rules not specified in this file.
 
 
 namespace Tests\Unit;
 
 use FilesystemIterator;
+use Illuminate\Foundation\Application;
 use InvalidArgumentException;
 use Modules\ModuleMake\Core\Services\ModuleMakeGenerator;
 use PHPUnit\Framework\TestCase;
@@ -33,10 +32,13 @@ class ModuleMakeGeneratorTest extends TestCase
         );
 
         $packageRoot = dirname(__DIR__, 2);
-        $frameworkStubsPath = $packageRoot.DIRECTORY_SEPARATOR
-            .'vendor'.DIRECTORY_SEPARATOR.'laravel'.DIRECTORY_SEPARATOR.'framework'
-            .DIRECTORY_SEPARATOR.'src'.DIRECTORY_SEPARATOR.'Illuminate'.DIRECTORY_SEPARATOR
-            .'Foundation'.DIRECTORY_SEPARATOR.'Console'.DIRECTORY_SEPARATOR.'stubs';
+        $applicationFile = (new \ReflectionClass(Application::class))->getFileName();
+        if ($applicationFile === false) {
+            throw new \RuntimeException('Unable to locate the Laravel application source.');
+        }
+
+        $frameworkStubsPath = dirname($applicationFile).DIRECTORY_SEPARATOR
+            .'Console'.DIRECTORY_SEPARATOR.'stubs';
         $bootstrapDirectory = $this->temporaryDirectory.DIRECTORY_SEPARATOR.'bootstrap';
         mkdir($bootstrapDirectory, 0755, true);
         $bootstrapProvidersPath = $bootstrapDirectory.DIRECTORY_SEPARATOR.'providers.php';
@@ -90,14 +92,6 @@ class ModuleMakeGeneratorTest extends TestCase
         $migration = file_get_contents($migrationPath);
         self::assertStringContainsString("Schema::create('invoices'", $migration);
         self::assertStringContainsString("\$table->uuid('invoice_id')->primary();", $migration);
-        self::assertStringContainsString(
-            '// IA: FIELD: PK(id|uuid) = <singular_table_name>_id UUID',
-            $migration,
-        );
-        self::assertStringContainsString(
-            '// IA: FIELD FKS: = cd_<singular_referenced_table_name>',
-            $migration,
-        );
         self::assertStringStartsWith(
             $this->temporaryDirectory.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.'Billing'
                 .DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'migrations'.DIRECTORY_SEPARATOR,
@@ -122,14 +116,6 @@ class ModuleMakeGeneratorTest extends TestCase
         $path = $this->generator->generate('model', 'Billing', 'Invoices/Invoice');
         $contents = file_get_contents($path);
 
-        self::assertStringContainsString(
-            '// IA: FIELD: PK(id|uuid) = <singular_table_name>_id UUID',
-            $contents,
-        );
-        self::assertStringContainsString(
-            '// IA: FIELD FKS: = cd_<singular_referenced_table_name>',
-            $contents,
-        );
         self::assertStringContainsString("protected \$primaryKey = 'invoice_id';", $contents);
         self::assertStringNotContainsString('PRESERVE DADOS E ATUALIZE FOREIGN KEYS', $contents);
     }
@@ -191,19 +177,6 @@ class ModuleMakeGeneratorTest extends TestCase
             token_get_all(file_get_contents($path), TOKEN_PARSE);
         }
 
-        foreach ([
-            'cache-table',
-            'notifications-table',
-            'queue-batches-table',
-            'queue-failed-table',
-            'queue-table',
-            'session-table',
-        ] as $type) {
-            $path = $this->generator->generate($type, 'Billing', null);
-            self::assertFileExists($path);
-            token_get_all(file_get_contents($path), TOKEN_PARSE);
-        }
-
         $migration = $this->generator->generate(
             'migration',
             'Billing',
@@ -212,6 +185,28 @@ class ModuleMakeGeneratorTest extends TestCase
         );
         self::assertFileExists($migration);
         token_get_all(file_get_contents($migration), TOKEN_PARSE);
+    }
+
+    public function test_it_rejects_table_generator_types(): void
+    {
+        foreach ([
+            'cache-table',
+            'notifications-table',
+            'queue-batches-table',
+            'queue-failed-table',
+            'queue-table',
+            'session-table',
+        ] as $type) {
+            try {
+                $this->generator->generate($type, 'Billing', null);
+                self::fail("The {$type} generator must not be supported.");
+            } catch (InvalidArgumentException $exception) {
+                self::assertSame(
+                    "Unsupported module-make generator: {$type}.",
+                    $exception->getMessage(),
+                );
+            }
+        }
     }
 
     public function test_it_registers_generated_providers_like_make_provider(): void

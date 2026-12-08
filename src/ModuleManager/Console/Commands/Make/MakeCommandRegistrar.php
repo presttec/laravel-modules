@@ -38,14 +38,7 @@ final class MakeCommandRegistrar
         $types = call_user_func([$catalogClass, 'moduleMakeTypes']);
 
         foreach ($types as $type) {
-            $hasName = substr($type, -6) !== '-table' && $type !== 'cache-table';
-            $signature = 'module-make:'.$type.' {module}';
-
-            if ($hasName) {
-                $signature .= ' {name?}';
-            }
-
-            $signature .= ' {--force}';
+            $signature = 'module-make:'.$type.' {module} {name?} {--force}';
 
             $options = isset($moduleMakeOptions[$type]) ? $moduleMakeOptions[$type] : [];
 
@@ -55,14 +48,13 @@ final class MakeCommandRegistrar
 
             $command = Artisan::command($signature, function () use (
                 $type,
-                $hasName,
                 $generatorClass
             ) {
                 try {
                     $path = app($generatorClass)->generate(
                         $type,
                         $this->argument('module'),
-                        $hasName ? $this->argument('name') : null,
+                        $this->argument('name'),
                         $this->options()
                     );
                 } catch (\InvalidArgumentException $exception) {

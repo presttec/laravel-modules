@@ -1,12 +1,4 @@
 <?php
-// IA: App Web page actions must use the shared Controller::renderSitePageView(); it selects the module view from the resolved Site domain (for example, vehicle.presttec.com.br => vehicle::web.{controller}.{action}), including sub_private aliases, then preserves the site-specific/shared fallback. Do not duplicate view selection in controllers.
-// IA: Esta classe e a fachada tipada do modulo; injete aqui todas as Services e exponha metodos que deleguem a elas.
-// IA: Controllers devem injetar esta classe e chamar seus metodos de fachada, nunca injetar ou chamar Services diretamente.
-// IA: Ao adicionar uma Service, atualize as injecoes e os metodos desta fachada.
-// IA: Observer, Commands e Seeders devem ser declarados no Provider do modulo.
-// IA: call changelog-server.py
-// IA: consult E:\wsl-share\projetos\laravel\laravel-module\blueprint.txt and follow applicable rules not specified in this stub.
-// IA: update server\README.md,
 
 namespace {{ namespace }};
 

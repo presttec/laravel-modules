@@ -1,8 +1,5 @@
 <?php
 
-// IA: call changelog-server.py
-// IA: consult E:\wsl-share\projetos\laravel\laravel-module\blueprint.txt and follow applicable rules not specified in this file.
-// IA: update server\README.md,
 
 namespace Modules\ModuleMake\Support;
 
@@ -55,7 +52,10 @@ final class MakeCommandCatalog
      */
     public static function moduleMakeTypes(): array
     {
-        return self::TYPES;
+        return array_values(array_filter(
+            self::TYPES,
+            static fn (string $type): bool => ! str_ends_with($type, '-table'),
+        ));
     }
 
     /**
@@ -65,7 +65,7 @@ final class MakeCommandCatalog
     {
         return [
             ...array_map(static fn (string $type): string => 'make:'.$type, self::TYPES),
-            ...array_map(static fn (string $type): string => 'module-make:'.$type, self::TYPES),
+            ...array_map(static fn (string $type): string => 'module-make:'.$type, self::moduleMakeTypes()),
         ];
     }
 
@@ -115,6 +115,6 @@ final class MakeCommandCatalog
 
     public static function requiresModuleMakeName(string $command): bool
     {
-        return self::isModuleMake($command) && ! str_ends_with($command, '-table');
+        return self::isModuleMake($command);
     }
 }

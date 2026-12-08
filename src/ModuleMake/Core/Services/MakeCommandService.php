@@ -1,9 +1,5 @@
 <?php
 
-// IA: call changelog-server.py
-// IA: consult E:\wsl-share\projetos\laravel\laravel-module\blueprint.txt and follow applicable rules not specified in this file.
-// IA: update server\README.md,
-// IA: a logica da command fica fora da command, em uma classe de suporte
 
 namespace Modules\ModuleMake\Core\Services;
 
