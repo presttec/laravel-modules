@@ -3,7 +3,7 @@
     <testsuites>
         <testsuite name="Laravel Modules">
             <directory suffix="Test.php">tests/Feature</directory>
-            <exclude>tests/Feature/ModuleActivationTest.php</exclude>
+            <directory suffix="Test.php">tests/Unit</directory>
         </testsuite>
     </testsuites>
 </phpunit>
