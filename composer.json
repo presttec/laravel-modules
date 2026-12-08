@@ -187,7 +187,8 @@
     },
     "autoload": {
         "psr-4": {
-            "Modules\\": "src/"
+            "Modules\\": "src/",
+            "Modules\\CustomMake\\": "src/CustomMake/"
         }
     },
     "autoload-dev": {

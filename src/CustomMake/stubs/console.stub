@@ -1,0 +1,36 @@
+<?php
+// IA: App Web page actions must use the shared Controller::renderSitePageView(); it selects the module view from the resolved Site domain (for example, vehicle.presttec.com.br => vehicle::web.{controller}.{action}), including sub_private aliases, then preserves the site-specific/shared fallback. Do not duplicate view selection in controllers.
+// IA: call changelog-server.py
+// IA: consult E:\wsl-share\projetos\laravel\laravel-module\blueprint.txt and follow applicable rules not specified in this stub.
+// IA: update server\README.md,
+// IA: a logica da command fica fora da command, em uma classe de suporte
+
+namespace {{ namespace }};
+
+use Illuminate\Console\Command;
+
+class {{ class }} extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = '{{ command }}';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Command description';
+
+    /**
+     * Execute the console command.
+     */
+    public function handle(): int
+    {
+        // Delegate command behavior to a support class.
+        return self::SUCCESS;
+    }
+}

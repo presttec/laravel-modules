@@ -1,0 +1,37 @@
+<?php
+// IA: App Web page actions must use the shared Controller::renderSitePageView(); it selects the module view from the resolved Site domain (for example, vehicle.presttec.com.br => vehicle::web.{controller}.{action}), including sub_private aliases, then preserves the site-specific/shared fallback. Do not duplicate view selection in controllers.
+// IA: NAO ALTERRE OU REMOVA OS COMENTARIOS ABAIXO
+// IA: call changelog-server.py
+// IA: consult E:\wsl-share\projetos\laravel\laravel-module\blueprint.txt and follow applicable rules not specified in this stub.
+// IA: update server\README.md,
+// IA: use plural names for database tables and model names; use the singular table name when naming fields
+// IA: FIELD: PK(id|uuid) = <singular_table_name>_id UUID
+// IA: FIELD FKS: = cd_<singular_referenced_table_name>
+// IA: CADA MIGRTION TEM UMA TABLA ISOLADA
+// IA: preserve Laravel-managed infrastructure table schemas and composite pivot primary keys
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('{{ table }}', function (Blueprint $table) {
+            $table->uuid('{{ primary_key }}')->primary();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('{{ table }}');
+    }
+};

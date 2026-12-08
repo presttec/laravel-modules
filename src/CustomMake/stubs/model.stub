@@ -1,0 +1,35 @@
+<?php
+// IA: App Web page actions must use the shared Controller::renderSitePageView(); it selects the module view from the resolved Site domain (for example, vehicle.presttec.com.br => vehicle::web.{controller}.{action}), including sub_private aliases, then preserves the site-specific/shared fallback. Do not duplicate view selection in controllers.
+// IA: call changelog-server.py
+// IA: consult E:\wsl-share\projetos\laravel\laravel-module\blueprint.txt and follow applicable rules not specified in this stub.
+// IA: update server\README.md,
+// IA: a model de modulo tem uma service CRUD em Modules\<Module>\Core\Services que extends App\Support\EntityServiceManager.php
+// IA: FIELD: PK(id|uuid) = <singular_table_name>_id UUID
+// IA: FIELD FKS: = cd_<singular_referenced_table_name>
+// IA: USE UUID COMO CHAVE ELOQUENT DO MODEL: HasUuids, $primaryKey = '<singular_table_name>_id', $incrementing = false E $keyType = 'string'. DEFINA $table COM O NOME EXATO DA TABELA DA MIGRATION; SUBSTITUA null ANTES DE CONCLUIR O MODEL.
+// IA: USE <singular_table_name>_id COMO PK UUID E cd_<singular_referenced_table_name> PARA FKs; NAO REUTILIZE ALIASES DE PK LEGADOS.
+// IA: CRIE UM OBSERVER COM HANDLERS PARA TODOS OS EVENTOS DO MODELO E REGISTRE CADA EVENTO COM Log::info().
+// IA: CRIE UMA SERVICE DEDICADA A ESTE MODELO NO MODULO EM Modules\<Module>\Core\Services, ESTENDENDO App\Support\EntityServiceManager E INICIALIZANDO-A COM UMA INSTANCIA DO MODELO. USE O CRUD GENERICO IMPLEMENTADO NA CLASSE BASE; NAO DUPLIQUE ESSE CRUD NA SERVICE CONCRETA. CENTRALIZE NELA SOMENTE AS FUNCOES DE NEGOCIO ESPECIFICAS DO MODELO; CONTROLLERS DEVEM DELEGAR A LOGICA DE DADOS A SERVICE. PARA LISTAGENS, USE paginate() DA CLASSE BASE, COM VALOR PADRAO SEGURO E LIMITE VALIDADO (MINIMO 1, MAXIMO 100); APLIQUE FILTROS E ORDENACAO SOMENTE EM COLUNAS PERMITIDAS. NUNCA CARREGUE TODOS OS REGISTROS DE UMA VEZ.
+// IA: INJETE A CLASSE RAIZ DO MODULO NOS CONTROLLERS E USE SEUS METODOS DE FACHADA; NAO INJETE ESTA SERVICE DIRETAMENTE. MANTENHA NOS CONTROLLERS APENAS A RESPONSABILIDADE DE RECEBER A REQUISICAO, COORDENAR O FLUXO E RETORNAR A RESPOSTA; NAO DUPLIQUE A LOGICA DA SERVICE.
+// IA: NAO REMOVER OS COMETARIOS ACIMA
+
+namespace {{ namespace }};
+
+{{ factoryImport }}
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+
+class {{ class }} extends Model
+{
+    use HasUuids;
+
+    protected $table = null;
+
+    protected $primaryKey = '{{ primaryKey }}';
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
+    {{ factory }}
+}
